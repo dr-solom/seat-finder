@@ -12,7 +12,7 @@ function norm(t){
   t=t.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
   return t.toLowerCase();
 }
-function normWords(t){return norm(t).replace(/[^\u0621-\u064A0-9\s]/g,' ').split(/\s+/).filter(Boolean)}
+function normWords(t){return norm(t).replace(/لا/g,'ال').replace(/[^\u0621-\u064A0-9\s]/g,' ').split(/\s+/).filter(Boolean)}
 function dayName(d){var p=d.split('/');return DAYS[new Date(Date.UTC(+p[2],+p[1]-1,+p[0])).getUTCDay()]}
 function shortDate(d){var p=d.split('/');return ar(+p[0])+'/'+ar(+p[1])}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -24,7 +24,7 @@ function search(q){
   if(/^\d{3,}$/.test(qn)){
     var o=[];DATA.students.forEach(function(s,i){if(s[0].indexOf(qn)!==-1)o.push(i)});return o.slice(0,40);
   }
-  var qw=normWords(q);
+  var qw=normWords(q).map(function(x){return x==='حموده'?'حمدو':x});
   if(!qw.length)return [];
   var scored=[];
   for(var i=0;i<idx.length;i++){
@@ -61,7 +61,7 @@ function renderResults(list,q){
     var s=DATA.students[i],m=mainCommittee(s);
     var seats=s[3].filter(function(r){return String(r[1])===m}).map(function(r){return r[2]});
     return '<li><button type="button" data-i="'+i+'"><span class="res-body"><span class="res-name">'+esc(s[1])+'</span>'+
-      '<span class="res-meta"><span class="tag">جلوس '+esc(s[0])+'</span><span class="tag t-comm">لجنة '+ar(m)+'</span>'+
+      '<span class="res-meta"><span class="tag t-track">'+esc(DATA.tracks[s[4]-1])+'</span><span class="tag">جلوس '+esc(s[0])+'</span><span class="tag t-comm">لجنة '+ar(m)+'</span>'+
       '<span class="tag t-seat">مقعد '+ar(seats[0])+'</span></span></span>'+
       '<svg class="res-arrow" viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"></polyline></svg></button></li>';
   }).join('');
@@ -69,10 +69,10 @@ function renderResults(list,q){
 function showStudent(i,push){
   var s=DATA.students[i];
   $('screen-search').hidden=true;$('screen-student').hidden=false;
-  $('st-name').textContent=s[1];$('bar-name').textContent=s[1];$('st-num').textContent=s[0];
+  $('st-name').textContent=s[1];$('bar-name').textContent=s[1];$('st-num').textContent=s[0];$('st-track').textContent=DATA.tracks[s[4]-1];
   var comms={},halls={};
   s[3].forEach(function(r){comms[r[1]]=1;halls[DATA.halls[r[3]]]=1});
-  var chips='<span class="chip c-green">'+ar(s[3].length)+' امتحانات</span>';
+  var chips='<span class="chip c-green">'+esc(DATA.tracks[s[4]-1])+'</span><span class="chip c-green">'+ar(s[3].length)+' امتحانات</span>';
   Object.keys(comms).forEach(function(c){chips+='<span class="chip">لجنة '+ar(c)+'</span>'});
   Object.keys(halls).forEach(function(h){chips+='<span class="chip">'+esc(h)+'</span>'});
   $('st-chips').innerHTML=chips;
@@ -91,7 +91,7 @@ function showStudent(i,push){
       var d=x[0]-r[2],cls='',badge='';
       if(d===0){cls='mine';badge='<span class="badge me">مقعدك</span>'}
       else if(Math.abs(d)<=2){cls='near';badge='<span class="badge nb">جنبك</span>'}
-      return '<tr class="'+cls+'"><td>'+ar(x[0])+'</td><td>'+esc(DATA.students[x[1]][1])+badge+'</td></tr>';
+      return '<tr class="'+cls+'"><td>'+ar(x[0])+'</td><td>'+esc(DATA.students[x[1]][1])+(DATA.students[x[1]][4]!==s[4]?'<span class="badge nb">'+esc(DATA.tracks[DATA.students[x[1]][4]-1])+'</span>':'')+badge+'</td></tr>';
     }).join('');
     return '<div class="exam"><button type="button" class="exam-head"><span class="exam-t"><b>'+esc(e[2])+'</b><span>'+dayName(e[0])+' '+shortDate(e[0])+' · لجنة '+ar(r[1])+' · '+esc(DATA.halls[r[3]])+'</span></span>'+
       '<span class="exam-seat">مقعد '+ar(r[2])+'</span><svg class="exam-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'+
@@ -106,7 +106,7 @@ function showStudent(i,push){
 function backToSearch(){$('screen-student').hidden=true;$('screen-search').hidden=false}
 function copyText(){
   var s=DATA.students[+$('screen-student').dataset.i];
-  var lines=[s[1],'رقم الجلوس: '+s[0],''];
+  var lines=[s[1],DATA.tracks[s[4]-1]+' · رقم الجلوس: '+s[0],''];
   s[3].forEach(function(r){var e=DATA.exams[r[0]];lines.push(dayName(e[0])+' '+e[0].slice(0,5)+' '+e[2]+': لجنة '+r[1]+'، '+DATA.halls[r[3]]+'، مقعد '+r[2])});
   lines.push('','(الجيران بالرقم، مش خريطة قاعة)');
   var t=lines.join('\n');
@@ -114,13 +114,22 @@ function copyText(){
   function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
 }
+
+var fontOn=false;
+function theme(q){
+  var w=normWords(q),has=function(x){return w.indexOf(x)!==-1};
+  var l1=has('حنين'),l2=l1&&has('ابراهيم')&&(has('حموده')||has('حمدو'));
+  var b=document.body;
+  b.classList.toggle('pink',l1&&!l2);b.classList.toggle('barbie',l2);
+  if(l2&&!fontOn){fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+}
 function init(){
   var q=$('q'),t=null;
   q.addEventListener('input',function(){
     $('clear').hidden=!q.value;clearTimeout(t);
-    t=setTimeout(function(){renderResults(search(q.value),q.value)},80);
+    t=setTimeout(function(){theme(q.value);renderResults(search(q.value),q.value)},80);
   });
-  $('clear').addEventListener('click',function(){q.value='';$('clear').hidden=true;renderResults([],'');q.focus()});
+  $('clear').addEventListener('click',function(){q.value='';$('clear').hidden=true;theme('');renderResults([],'');q.focus()});
   $('results').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b)showStudent(+b.dataset.i)});
   $('back').addEventListener('click',function(){if(history.state&&history.state.s!==undefined)history.back();else backToSearch()});
   window.addEventListener('popstate',backToSearch);
@@ -132,10 +141,11 @@ function init(){
     this.textContent=anyClosed?'اقفل الكل':'افتح الكل';
   });
   $('copy').addEventListener('click',copyText);
-  $('intro-note').textContent=ar(DATA.students.length)+' طالب في الجدول.';
+  $('intro-note').textContent=ar(DATA.students.length)+' طالب في الجدول (انتظام وانتساب عادي وانتساب موجه).';
   var p=new URLSearchParams(location.search);
+  if(p.get('q'))theme(p.get('q'));
   if(p.get('i')!==null&&DATA.students[+p.get('i')]){showStudent(+p.get('i'),false);if(p.get('open'))document.getElementById('toggle-all').click()}
-  else if(p.get('q')){q.value=p.get('q');q.dispatchEvent(new Event('input'))}
+  else if(p.get('q')){q.value=p.get('q');theme(q.value);q.dispatchEvent(new Event('input'))}
 }
 $('loading').classList.add('on');
 fetch('data.json').then(function(r){return r.json()}).then(function(d){
