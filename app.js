@@ -174,7 +174,7 @@ function init(){
   else if(p.get('q')){q.value=p.get('q');theme(q.value);q.dispatchEvent(new Event('input'))}
 }
 $('loading').classList.add('on');
-fetch('data.json').then(function(r){return r.json()}).then(function(d){
+fetch('data.json?v=20261206d',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
   DATA=d;build();init();privateEntry();$('loading').classList.remove('on');
 }).catch(function(){$('loading').textContent='حصلت مشكلة في التحميل. حدّث الصفحة.'});
 })();
