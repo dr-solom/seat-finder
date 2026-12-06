@@ -9,8 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261206i">
-<link rel="stylesheet" href="theme.css?v=20261206i">
+<link rel="stylesheet" href="style.css?v=20261206l">
+<link rel="stylesheet" href="theme.css?v=20261206l">
+<link rel="stylesheet" href="theme-g.css?v=20261206l">
 </head>
 <body>
 <div class="sheet">
@@ -65,11 +66,14 @@
     </div>
 
     <p id="vip-hello" class="vip-hello" hidden>أهلاً معالي النائب</p>
+    <p id="amr-hello" class="amr-hello" hidden>أهلاً يا عمرو… صاحي؟</p>
     <section class="card">
+      <div id="amr-badge" class="amr-badge" hidden><span class="vip-ico">&#9733;</span> ليدر الدفعة <span class="vip-ico">&#9733;</span></div>
       <div id="vip-badge" class="vip-badge" hidden><span class="vip-ico">&#9733;</span> ليدر الدفعة <span class="vip-ico">&#9733;</span></div>
       <h2 id="st-name" class="st-name"></h2>
       <p class="st-id">رقم الجلوس <b id="st-num"></b> · <span id="st-track"></span></p>
       <div class="chips" id="st-chips"></div>
+      <div id="amr-sleep" class="amr-sleep" hidden>نوم غير منقطع</div>
       <div class="card-actions">
         <button id="copy" class="ghost-btn" type="button">انسخ أرقامك</button>
         <span id="copy-msg" class="copy-msg" role="status"></span>
@@ -105,10 +109,14 @@
 على السكاشن اللي بتبعتيها، وعلى متابعتك للدكاترة، وعلى ردك على كل الناس في الشعب النايم.
 الدفعة كلها شايفة تعبك ده.</p>
     </section>
+    <section id="amr-thanks" class="card amr-thanks" hidden>
+      <p class="amr-msg">خالص الشكر للأخ عمرو على جهده الغير مبذول ونومه الغير منقطع</p>
+    </section>
   </main>
 
   <div id="loading" class="loading"><span></span>بنجهّز الجداول…</div>
 </div>
-<script src="app.js?v=20261206i"></script>
+<div id="gzzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
+<script src="app.js?v=20261206l"></script>
 </body>
 </html>

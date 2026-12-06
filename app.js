@@ -70,7 +70,7 @@ function showStudent(i,push){
   var s=DATA.students[i];
   $('screen-search').hidden=true;$('screen-student').hidden=false;
   $('st-name').textContent=s[1];$('bar-name').textContent=s[1];$('st-num').textContent=s[0];$('st-track').textContent=DATA.tracks[s[4]-1];
-  var vip=s[0]==='826862519';if(vip){document.body.classList.add('barbie');document.body.style.setProperty('--p','1');loadFont()}$('vip-badge').hidden=!vip;$('vip-hello').hidden=!vip;$('vip-thanks').hidden=!vip;
+  var amr=s[0]==='826803604';if(amr){document.body.classList.add('gt','gx');document.body.style.setProperty('--g','1');loadFont()}$('amr-hello').hidden=!amr;$('amr-badge').hidden=!amr;$('amr-sleep').hidden=!amr;$('amr-thanks').hidden=!amr;var vip=s[0]==='826862519';if(vip){document.body.classList.add('barbie');document.body.style.setProperty('--p','1');loadFont()}$('vip-badge').hidden=!vip;$('vip-hello').hidden=!vip;$('vip-thanks').hidden=!vip;
   var comms={},halls={};
   s[3].forEach(function(r){comms[r[1]]=1;halls[DATA.halls[r[3]]]=1});
   var chips='<span class="chip c-green">'+esc(DATA.tracks[s[4]-1])+'</span><span class="chip c-green">'+ar(s[3].length)+' امتحانات</span>';
@@ -127,7 +127,23 @@ function progress(q){
   }
   return {p:m/TL,full:full===TW.length&&w.length===TW.length};
 }
+var TW2=['عمرو','مصباح','الرفاعي'],TX2=['نجا','محمد'];
+function progressG(q){
+  var w=normWords(q),m=0,full=0;
+  for(var k=0;k<TW2.length&&k<w.length;k++){
+    if(TW2[k].indexOf(w[k])===0&&w[k].length){m+=w[k].length;if(w[k]===TW2[k])full++}else break;
+  }
+  var ok=full===TW2.length;
+  if(ok)for(var j=3;j<w.length;j++){if(!TX2[j-3]||TX2[j-3].indexOf(w[j])!==0){ok=false;break}}
+  return {p:m/15,full:ok&&w.length<=5};
+}
 function theme(q,list){
+  var g=progressG(q),b0=document.body;
+  var fin2=g.full&&(list||[]).some(function(i){return DATA.students[i][0]==='826803604'});
+  var pg=fin2?1:Math.min(g.p,.93);
+  b0.style.setProperty('--g',pg.toFixed(3));
+  b0.classList.toggle('gt',pg>0);b0.classList.toggle('gx',fin2);
+  if(pg>=.4)loadFont();
   var r=progress(q),b=document.body;
   var fin=r.full&&(list||[]).some(function(i){return DATA.students[i][0]==='826862519'});
   var p=fin?1:Math.min(r.p,.93);
@@ -160,7 +176,7 @@ function init(){
   else if(p.get('q')){q.value=p.get('q');theme(q.value);q.dispatchEvent(new Event('input'))}
 }
 $('loading').classList.add('on');
-fetch('data.json?v=20261206i',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+fetch('data.json?v=20261206l',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
   DATA=d;build();init();$('loading').classList.remove('on');
 }).catch(function(){$('loading').textContent='حصلت مشكلة في التحميل. حدّث الصفحة.'});
 })();
