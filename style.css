@@ -104,3 +104,6 @@ table{border-collapse:collapse;width:100%}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (min-width:560px){.board h2{font-size:23px}.summary{font-size:13.5px}.st-name{font-size:22px}}
 .tag.t-track{background:#e8eefc;border-color:#9db4e8;color:#1d3a82}
+
+.dep-thanks{margin:12px 0 0;padding:10px 14px;text-align:center;background:var(--green-bg);border:1.5px solid var(--green-line);border-radius:14px;color:var(--green-ink)}
+.dep-thanks p{margin:0;font-size:14px;font-weight:800;line-height:1.7}
