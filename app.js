@@ -70,7 +70,7 @@ function showStudent(i,push){
   var s=DATA.students[i];
   $('screen-search').hidden=true;$('screen-student').hidden=false;
   $('st-name').textContent=s[1];$('bar-name').textContent=s[1];$('st-num').textContent=s[0];$('st-track').textContent=DATA.tracks[s[4]-1];
-  var vip=s[0]==='826862519';$('vip-badge').hidden=!vip;$('vip-thanks').hidden=!vip;
+  var vip=s[0]==='826862519'&&document.body.classList.contains('barbie');$('vip-badge').hidden=!vip;$('vip-hello').hidden=!vip;$('vip-thanks').hidden=!vip;
   var comms={},halls={};
   s[3].forEach(function(r){comms[r[1]]=1;halls[DATA.halls[r[3]]]=1});
   var chips='<span class="chip c-green">'+esc(DATA.tracks[s[4]-1])+'</span><span class="chip c-green">'+ar(s[3].length)+' امتحانات</span>';
@@ -104,7 +104,7 @@ function showStudent(i,push){
   if(push!==false){try{history.pushState({s:i},'')}catch(e){}}
   $('screen-student').dataset.i=i;
 }
-function backToSearch(){$('screen-student').hidden=true;$('screen-search').hidden=false}
+function backToSearch(){if(document.body.classList.contains('private'))return;$('screen-student').hidden=true;$('screen-search').hidden=false}
 function copyText(){
   var s=DATA.students[+$('screen-student').dataset.i];
   var lines=[s[1],DATA.tracks[s[4]-1]+' · رقم الجلوس: '+s[0],''];
@@ -117,20 +117,45 @@ function copyText(){
 }
 
 var fontOn=false;
-function theme(q){
+function theme(q,list){
   var w=normWords(q),has=function(x){return w.indexOf(x)!==-1};
-  var l1=has('حنين'),l2=l1&&has('ابراهيم')&&(has('حموده')||has('حمدو'));
-  var b=document.body;
-  b.classList.toggle('pink',l1&&!l2);b.classList.toggle('barbie',l2);
-  if(l2&&!fontOn){fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+  var on=has('حنين')&&has('ابراهيم')&&(has('حموده')||has('حمدو'))&&(list||[]).some(function(i){return DATA.students[i][0]==='826862519'});
+  document.body.classList.toggle('barbie',!!on);
+  if(on&&!fontOn){fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+}
+
+var HASH='840b9ea7e4a96a86df3ac49ab10ff5299ec066c07c7398ac20f67a2f5f488f60';
+function privateEntry(){
+  var f=new URLSearchParams(location.search).get('for');
+  var done=function(){document.documentElement.className=''};
+  if(!f||!window.crypto||!crypto.subtle||!window.TextEncoder){done();return}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(f)).then(function(b){
+    var h=Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+    if(h!==HASH){done();return}
+    var idx=-1;DATA.students.forEach(function(s,i){if(s[0]==='826862519')idx=i});
+    if(idx<0){done();return}
+    document.body.classList.add('barbie','private');
+    if(!fontOn){fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+    $('screen-search').hidden=true;
+    var w=$('welcome');w.hidden=false;done();
+    $('intro-note').textContent='';
+    var go=function(){
+      if(w.classList.contains('out'))return;
+      w.classList.add('out');document.body.classList.add('revealed');
+      showStudent(idx,false);
+      setTimeout(function(){w.hidden=true},500);
+    };
+    w.addEventListener('click',go);
+    w.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go()});
+  },done);
 }
 function init(){
   var q=$('q'),t=null;
   q.addEventListener('input',function(){
     $('clear').hidden=!q.value;clearTimeout(t);
-    t=setTimeout(function(){theme(q.value);renderResults(search(q.value),q.value)},80);
+    t=setTimeout(function(){var l=search(q.value);theme(q.value,l);renderResults(l,q.value)},80);
   });
-  $('clear').addEventListener('click',function(){q.value='';$('clear').hidden=true;theme('');renderResults([],'');q.focus()});
+  $('clear').addEventListener('click',function(){q.value='';$('clear').hidden=true;theme('',[]);renderResults([],'');q.focus()});
   $('results').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b)showStudent(+b.dataset.i)});
   $('back').addEventListener('click',function(){if(history.state&&history.state.s!==undefined)history.back();else backToSearch()});
   window.addEventListener('popstate',backToSearch);
@@ -144,12 +169,12 @@ function init(){
   $('copy').addEventListener('click',copyText);
   $('intro-note').textContent=ar(DATA.students.length)+' طالب في الجدول (انتظام وانتساب عادي وانتساب موجه).';
   var p=new URLSearchParams(location.search);
-  if(p.get('q'))theme(p.get('q'));
+  if(p.get('q'))theme(p.get('q'),search(p.get('q')));
   if(p.get('i')!==null&&DATA.students[+p.get('i')]){showStudent(+p.get('i'),false);if(p.get('open'))document.getElementById('toggle-all').click()}
   else if(p.get('q')){q.value=p.get('q');theme(q.value);q.dispatchEvent(new Event('input'))}
 }
 $('loading').classList.add('on');
 fetch('data.json').then(function(r){return r.json()}).then(function(d){
-  DATA=d;build();init();$('loading').classList.remove('on');
+  DATA=d;build();init();privateEntry();$('loading').classList.remove('on');
 }).catch(function(){$('loading').textContent='حصلت مشكلة في التحميل. حدّث الصفحة.'});
 })();

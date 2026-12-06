@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
+<script>if(/[?&]for=/.test(location.search))document.documentElement.className="pre"</script>
+<style>html.pre .sheet{visibility:hidden}</style>
 </head>
 <body>
 <div class="sheet">
@@ -63,6 +65,7 @@
       <span id="bar-name" class="bar-name"></span>
     </div>
 
+    <p id="vip-hello" class="vip-hello" hidden>أهلاً معالي النائب</p>
     <section class="card">
       <div id="vip-badge" class="vip-badge" hidden><span class="vip-ico">&#9733;</span> ليدر الدفعة <span class="vip-ico">&#9733;</span></div>
       <h2 id="st-name" class="st-name"></h2>
@@ -107,6 +110,7 @@
 
   <div id="loading" class="loading"><span></span>بنجهّز الجداول…</div>
 </div>
+<div id="welcome" class="welcome" hidden role="button" tabindex="0" aria-label="دوس على الشاشة"><div class="w-inner"><span class="w-bow w-b1"></span><h1 class="w-title">أهلاً معالي النائب</h1><p class="w-tap">دوس على الشاشة</p></div></div>
 <script src="app.js"></script>
 </body>
 </html>
