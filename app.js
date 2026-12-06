@@ -70,7 +70,7 @@ function showStudent(i,push){
   var s=DATA.students[i];
   $('screen-search').hidden=true;$('screen-student').hidden=false;
   $('st-name').textContent=s[1];$('bar-name').textContent=s[1];$('st-num').textContent=s[0];$('st-track').textContent=DATA.tracks[s[4]-1];
-  var vip=s[0]==='826862519'&&document.body.classList.contains('barbie');$('vip-badge').hidden=!vip;$('vip-hello').hidden=!vip;$('vip-thanks').hidden=!vip;
+  var vip=s[0]==='826862519';if(vip){document.body.classList.add('barbie');document.body.style.setProperty('--p','1');loadFont()}$('vip-badge').hidden=!vip;$('vip-hello').hidden=!vip;$('vip-thanks').hidden=!vip;
   var comms={},halls={};
   s[3].forEach(function(r){comms[r[1]]=1;halls[DATA.halls[r[3]]]=1});
   var chips='<span class="chip c-green">'+esc(DATA.tracks[s[4]-1])+'</span><span class="chip c-green">'+ar(s[3].length)+' امتحانات</span>';
@@ -134,22 +134,6 @@ function theme(q,list){
   b.style.setProperty('--p',p.toFixed(3));
   b.classList.toggle('t1',p>0);b.classList.toggle('t2',p>=.45);b.classList.toggle('barbie',fin);
   if(p>=.4)loadFont();
-  if(fin&&!welcomed){welcomed=true;var ix=-1;list.forEach(function(i){if(DATA.students[i][0]==='826862519')ix=i});if(ix>=0)showWelcome(ix)}
-  else if(!fin)welcomed=false;
-}
-var welcomed=false;
-function showWelcome(idx){
-  var w=$('welcome');
-  w.classList.remove('out');w.hidden=false;
-  var go=function(){
-    if(w.classList.contains('out'))return;
-    w.classList.add('out');
-    showStudent(idx);
-    setTimeout(function(){w.hidden=true},500);
-  };
-  w.onclick=go;
-  w.onkeydown=function(e){if(e.key==='Enter'||e.key===' ')go()};
-  try{document.activeElement.blur()}catch(e){}
 }
 function init(){
   var q=$('q'),t=null;
@@ -176,7 +160,7 @@ function init(){
   else if(p.get('q')){q.value=p.get('q');theme(q.value);q.dispatchEvent(new Event('input'))}
 }
 $('loading').classList.add('on');
-fetch('data.json?v=20261206h',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+fetch('data.json?v=20261206i',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
   DATA=d;build();init();$('loading').classList.remove('on');
 }).catch(function(){$('loading').textContent='حصلت مشكلة في التحميل. حدّث الصفحة.'});
 })();
