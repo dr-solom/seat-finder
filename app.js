@@ -70,6 +70,7 @@ function showStudent(i,push){
   var s=DATA.students[i];
   $('screen-search').hidden=true;$('screen-student').hidden=false;
   $('st-name').textContent=s[1];$('bar-name').textContent=s[1];$('st-num').textContent=s[0];$('st-track').textContent=DATA.tracks[s[4]-1];
+  var vip=s[0]==='826862519';$('vip-badge').hidden=!vip;$('vip-thanks').hidden=!vip;
   var comms={},halls={};
   s[3].forEach(function(r){comms[r[1]]=1;halls[DATA.halls[r[3]]]=1});
   var chips='<span class="chip c-green">'+esc(DATA.tracks[s[4]-1])+'</span><span class="chip c-green">'+ar(s[3].length)+' امتحانات</span>';
