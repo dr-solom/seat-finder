@@ -117,13 +117,24 @@ function copyText(){
 }
 
 var fontOn=false;
-function theme(q,list){
-  var w=normWords(q),has=function(x){return w.indexOf(x)!==-1};
-  var on=has('حنين')&&has('ابراهيم')&&(has('حموده')||has('حمدو'))&&(list||[]).some(function(i){return DATA.students[i][0]==='826862519'});
-  document.body.classList.toggle('barbie',!!on);
-  if(on&&!fontOn){fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+var TW=['حنين','ابراهيم','حمدو'],TL=15;
+function loadFont(){if(fontOn)return;fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+function progress(q){
+  var w=normWords(q).map(function(x){return x==='حموده'?'حمدو':x});
+  var m=0,full=0;
+  for(var k=0;k<TW.length&&k<w.length;k++){
+    if(TW[k].indexOf(w[k])===0&&w[k].length){m+=w[k].length;if(w[k]===TW[k])full++}else break;
+  }
+  return {p:m/TL,full:full===TW.length&&w.length===TW.length};
 }
-
+function theme(q,list){
+  var r=progress(q),b=document.body;
+  var fin=r.full&&(list||[]).some(function(i){return DATA.students[i][0]==='826862519'});
+  var p=fin?1:Math.min(r.p,.93);
+  b.style.setProperty('--p',p.toFixed(3));
+  b.classList.toggle('t1',p>0);b.classList.toggle('t2',p>=.45);b.classList.toggle('barbie',fin);
+  if(p>=.4)loadFont();
+}
 var HASH='840b9ea7e4a96a86df3ac49ab10ff5299ec066c07c7398ac20f67a2f5f488f60';
 function privateEntry(){
   var f=new URLSearchParams(location.search).get('for');
@@ -135,7 +146,7 @@ function privateEntry(){
     var idx=-1;DATA.students.forEach(function(s,i){if(s[0]==='826862519')idx=i});
     if(idx<0){done();return}
     document.body.classList.add('barbie','private');
-    if(!fontOn){fontOn=true;var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap';document.head.appendChild(k)}
+    loadFont();document.body.style.setProperty('--p','1');
     $('screen-search').hidden=true;
     var w=$('welcome');w.hidden=false;done();
     $('intro-note').textContent='';
@@ -174,7 +185,7 @@ function init(){
   else if(p.get('q')){q.value=p.get('q');theme(q.value);q.dispatchEvent(new Event('input'))}
 }
 $('loading').classList.add('on');
-fetch('data.json?v=20261206d',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+fetch('data.json?v=20261206e',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
   DATA=d;build();init();privateEntry();$('loading').classList.remove('on');
 }).catch(function(){$('loading').textContent='حصلت مشكلة في التحميل. حدّث الصفحة.'});
 })();
