@@ -107,3 +107,4 @@ table{border-collapse:collapse;width:100%}
 
 .dep-thanks{margin:12px 0 0;padding:10px 14px;text-align:center;background:var(--green-bg);border:1.5px solid var(--green-line);border-radius:14px;color:var(--green-ink)}
 .dep-thanks p{margin:0;font-size:14px;font-weight:800;line-height:1.7}
+.dep-thanks .dep-side{margin-top:4px;font-size:12px;font-weight:500;opacity:.85}
